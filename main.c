@@ -1,9 +1,8 @@
-/******************************************************************************
+/*******************************************************************************
 * File Name:   main.c
 *
-* Description: This code example measures and displays the pulse width
-*              of an external input signal using the capture function
-*              for the TRAVEO™ T2G family.
+* Description: This code example demonstrates the use of GPIO configured as an
+*              input pin to generate interrupts.
 *
 * Related Document: See README.md
 *
@@ -59,7 +58,7 @@ static mtb_hal_uart_t               UART_hal_obj;          /** Debug UART HAL ob
 /* Interrupt configuration */
 const cy_stc_sysint_t IRQ_CFG =
 {
-    .intrSrc = ((NvicMux3_IRQn << CY_SYSINT_INTRSRC_MUXIRQ_SHIFT) | TCPWM_COUNTER_IRQ),
+    .intrSrc = (cy_sysint_int_src_t)((NvicMux3_IRQn << CY_SYSINT_INTRSRC_MUXIRQ_SHIFT) | TCPWM_COUNTER_IRQ),
     .intrPriority = 2UL
 };
 
@@ -89,6 +88,7 @@ void handle_TCPWM_IRQ(void)
             , (unsigned int)(duration / 1000), (unsigned int)(duration % 1000));
         }
     }
+
     /* Underflow */
     else if (0UL != (CY_TCPWM_INT_ON_TC & intrMask))
     {
@@ -155,7 +155,6 @@ int main(void)
     {
         CY_ASSERT(0);
     }
-
 
     /* retarget-io init failed. Stop program execution */
     if (result != CY_RSLT_SUCCESS)
